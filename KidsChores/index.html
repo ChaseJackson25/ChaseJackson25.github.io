@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Chores - To Do List</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            max-width: 500px;
+            width: 100%;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .allowance-display {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 15px;
+            font-size: 1.8em;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 16px rgba(40, 167, 69, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .allowance-display.low {
+            background: linear-gradient(45deg, #dc3545, #fd7e14);
+            box-shadow: 0 8px 16px rgba(220, 53, 69, 0.3);
+        }
+
+        .chores-list {
+            list-style: none;
+            margin-bottom: 30px;
+        }
+
+        .chore-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            margin-bottom: 15px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .chore-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+        }
+
+        .chore-item.completed {
+            background: linear-gradient(45deg, #d4edda, #c3e6cb);
+            text-decoration: line-through;
+            opacity: 0.8;
+        }
+
+        .chore-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 4px;
+            background: linear-gradient(to bottom, #667eea, #764ba2);
+            transition: width 0.3s ease;
+        }
+
+        .chore-item.completed::before {
+            background: linear-gradient(to bottom, #28a745, #20c997);
+            width: 100%;
+            opacity: 0.1;
+        }
+
+        .checkbox {
+            width: 24px;
+            height: 24px;
+            border: 2px solid #667eea;
+            border-radius: 6px;
+            margin-right: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        .chore-item.completed .checkbox {
+            background: #28a745;
+            border-color: #28a745;
+        }
+
+        .checkbox::after {
+            content: '✓';
+            color: white;
+            font-weight: bold;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .chore-item.completed .checkbox::after {
+            opacity: 1;
+        }
+
+        .chore-text {
+            font-size: 1.2em;
+            font-weight: 500;
+            color: #333;
+            flex: 1;
+        }
+
+        .chore-value {
+            font-size: 1em;
+            color: #28a745;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        .reset-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(45deg, #6f42c1, #e83e8c);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 16px rgba(111, 66, 193, 0.3);
+        }
+
+        .reset-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(111, 66, 193, 0.4);
+        }
+
+        .reset-btn:active {
+            transform: translateY(0);
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .allowance-display {
+                font-size: 1.5em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Daily Chores</h1>
+        </div>
+        
+        <div id="allowanceDisplay" class="allowance-display">
+            Allowance: $<span id="allowanceAmount">20.00</span>
+        </div>
+        
+        <ul class="chores-list" id="choresList">
+            <li class="chore-item" data-chore="make-bed" onclick="toggleChore(this)">
+                <div class="checkbox"></div>
+                <span class="chore-text">Make Bed</span>
+            </li>
+            <li class="chore-item" data-chore="clean-bathroom" onclick="toggleChore(this)">
+                <div class="checkbox"></div>
+                <span class="chore-text">Clean Bathroom</span>
+            </li>
+            <li class="chore-item" data-chore="clean-loft" onclick="toggleChore(this)">
+                <div class="checkbox"></div>
+                <span class="chore-text">Clean Loft</span>
+            </li>
+            <li class="chore-item" data-chore="prepare-clothes" onclick="toggleChore(this)">
+                <div class="checkbox"></div>
+                <span class="chore-text">Prepare Clothes</span>
+            </li>
+            <li class="chore-item" data-chore="kitchen-cleanup" onclick="toggleChore(this)">
+                <div class="checkbox"></div>
+                <span class="chore-text">Kitchen Clean Up</span>
+            </li>
+        </ul>
+        
+        <button class="reset-btn" onclick="resetChores()">Reset Daily Chores</button>
+    </div>
+
+    <script>
+        const MAX_ALLOWANCE = 20.00;
+        const CHORE_VALUE = 4.00;
+        
+        let completedChores = [];
+
+        function toggleChore(choreItem) {
+            const choreId = choreItem.getAttribute('data-chore');
+            
+            if (choreItem.classList.contains('completed')) {
+                // Uncomplete the chore
+                choreItem.classList.remove('completed');
+                completedChores = completedChores.filter(id => id !== choreId);
+            } else {
+                // Complete the chore
+                choreItem.classList.add('completed');
+                completedChores.push(choreId);
+            }
+            
+            updateAllowance();
+        }
+
+        function updateAllowance() {
+            const totalChores = 5;
+            const completedCount = completedChores.length;
+            const incompleteCount = totalChores - completedCount;
+            
+            const currentAllowance = MAX_ALLOWANCE - (incompleteCount * CHORE_VALUE);
+            
+            const allowanceElement = document.getElementById('allowanceAmount');
+            const allowanceDisplay = document.getElementById('allowanceDisplay');
+            
+            allowanceElement.textContent = currentAllowance.toFixed(2);
+            
+            // Change color based on allowance amount
+            if (currentAllowance < MAX_ALLOWANCE / 2) {
+                allowanceDisplay.classList.add('low');
+            } else {
+                allowanceDisplay.classList.remove('low');
+            }
+        }
+
+        function resetChores() {
+            const choreItems = document.querySelectorAll('.chore-item');
+            
+            choreItems.forEach(item => {
+                item.classList.remove('completed');
+            });
+            
+            completedChores = [];
+            updateAllowance();
+        }
+
+        // Initialize the allowance display
+        updateAllowance();
+    </script>
+</body>
+</html>
+ 
